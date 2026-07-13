@@ -22,10 +22,13 @@ import asyncio
 import json
 import os
 
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
+from groq import Groq
+
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
+client = Groq(api_key=GROQ_API_KEY)
 
 
-def stratified_sample(dataset_path="../data/apps_dataset.json", n=20):
+def stratified_sample(dataset_path="apps_dataset.json", n=20):
     """Pick a sample spanning every category and every auth type seen in the data."""
     with open(dataset_path) as f:
         apps = json.load(f)
@@ -68,18 +71,28 @@ Page text (truncated):
 Reply with strict JSON only:
 {{"verdict": "CONFIRMED" | "CONTRADICTED" | "INCONCLUSIVE", "explanation": "<one sentence, cite what you saw>"}}
 """
-    import requests
-    resp = requests.post(
-        f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={GEMINI_API_KEY}",
-        json={"contents": [{"parts": [{"text": judge_prompt}]}]},
-        timeout=30,
+    completion = client.chat.completions.create(
+        model="llama-3.3-70b-versatile",
+        temperature=0,
+        response_format={"type": "json_object"},
+        messages=[
+            {
+                "role": "user",
+                "content": judge_prompt
+            }
+        ]
     )
-    text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-    text = text.strip().removeprefix("```json").removesuffix("```").strip()
+
+    text = completion.choices[0].message.content
+
     try:
         result = json.loads(text)
     except Exception:
-        result = {"verdict": "INCONCLUSIVE", "explanation": "judge response was not valid JSON"}
+        result = {
+            "verdict": "INCONCLUSIVE",
+            "explanation": "Groq returned invalid JSON"
+        }
+
     result["app"] = app_record["app"]
     return result
 
@@ -97,7 +110,7 @@ async def run_verification(n=20):
             results.append(result)
         await browser.close()
 
-    with open("../verification/pass2_results.json", "w") as f:
+    with open("pass2_results.json", "w") as f:
         json.dump(results, f, indent=2)
 
     confirmed = sum(1 for r in results if r["verdict"] == "CONFIRMED")

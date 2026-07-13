@@ -1,0 +1,102 @@
+[
+  {
+    "verdict": "INCONCLUSIVE",
+    "explanation": "The provided page text does not contain sufficient information to confirm or contradict the claimed auth method, self-serve status, or blocker.",
+    "app": "Salesforce"
+  },
+  {
+    "verdict": "INCONCLUSIVE",
+    "explanation": "The page text does not mention the authentication method, self-serve status, or blockers, so the claim cannot be confirmed or contradicted based on the provided information.",
+    "app": "HubSpot"
+  },
+  {
+    "verdict": "INCONCLUSIVE",
+    "explanation": "The page text does not explicitly mention the authentication method, self-serve status, or blockers, so the claim cannot be confirmed or contradicted based on the provided information.",
+    "app": "Zendesk"
+  },
+  {
+    "verdict": "INCONCLUSIVE",
+    "explanation": "The page text does not explicitly mention the authentication method, self-serve status, or blockers for the developer API.",
+    "app": "Intercom"
+  },
+  {
+    "verdict": "INCONCLUSIVE",
+    "explanation": "The page text does not explicitly mention the authentication method, self-serve status, or blockers, so the claim cannot be confirmed or contradicted based on the provided information.",
+    "app": "Slack"
+  },
+  {
+    "verdict": "INCONCLUSIVE",
+    "explanation": "The provided page text does not explicitly mention the authentication method, self-serve status, or blockers for the developer API.",
+    "app": "Twilio"
+  },
+  {
+    "verdict": "INCONCLUSIVE",
+    "explanation": "The page text does not explicitly mention the authentication method, self-serve status, or the blocker related to the developer token.",
+    "app": "Google Ads"
+  },
+  {
+    "verdict": "INCONCLUSIVE",
+    "explanation": "The provided page text does not explicitly mention the authentication method, self-serve status, or blockers for the Marketing API.",
+    "app": "Meta Ads"
+  },
+  {
+    "verdict": "INCONCLUSIVE",
+    "explanation": "The page text does not explicitly mention the authentication method, self-serve status, or blockers for the developer API, making it impossible to confirm or contradict the claim based on the provided information.",
+    "app": "Shopify"
+  },
+  {
+    "verdict": "CONTRADICTED",
+    "explanation": "The page text mentions 'Authentication methods and standard HTTP verbs which are understood by most HTTP clients' and 'curl https://example.com/wp-json/wc/v3/products/tags/34?_jsonp=tagDetails -u consumer_key:consumer_secret', indicating that the auth method is not just API key/secret, but also supports other authentication methods.",
+    "app": "WooCommerce"
+  },
+  {
+    "verdict": "INCONCLUSIVE",
+    "explanation": "The page text does not explicitly mention the authentication method, self-serve status, or pay-as-you-go pricing with no free tier, so the claim cannot be confirmed or contradicted based on the provided information.",
+    "app": "DataForSEO"
+  },
+  {
+    "verdict": "CONTRADICTED",
+    "explanation": "The page text states 'API ACCESS IS INCLUDED IN EVERY SE RANKING PLAN' which contradicts the claimed blocker that API access requires a paid subscription tier.",
+    "app": "SE Ranking"
+  },
+  {
+    "verdict": "INCONCLUSIVE",
+    "explanation": "The page text does not explicitly mention the authentication methods, self-serve status, or blockers for the GitHub REST API.",
+    "app": "GitHub"
+  },
+  {
+    "verdict": "CONTRADICTED",
+    "explanation": "The page text only mentions Vercel Access Tokens for authentication, contradicting the claimed auth method of OAuth2 + API token.",
+    "app": "Vercel"
+  },
+  {
+    "verdict": "CONTRADICTED",
+    "explanation": "The page text mentions three authentication models, including internal connections using a static API token, public connections using OAuth 2.0, and personal access tokens, but does not explicitly confirm the use of OAuth2 plus an internal integration token as the sole authentication method.",
+    "app": "Notion"
+  },
+  {
+    "verdict": "INCONCLUSIVE",
+    "explanation": "The provided page text does not explicitly mention the authentication method, self-serve status, or blockers, such as OAuth2, personal access tokens, or free plan details.",
+    "app": "Airtable"
+  },
+  {
+    "verdict": "CONFIRMED",
+    "explanation": "The page text confirms the use of API keys for authentication, with test mode secret keys starting with 'sk_test_' and live mode restricted API keys, which aligns with the claimed auth method.",
+    "app": "Stripe"
+  },
+  {
+    "verdict": "INCONCLUSIVE",
+    "explanation": "The provided page text does not explicitly mention the authentication method, self-serve status, or production access requirements, making it impossible to confirm or contradict the claim.",
+    "app": "Plaid"
+  },
+  {
+    "verdict": "CONTRADICTED",
+    "explanation": "The page text mentions a 'Get your no cost Gemini API key' and 'Gemini Developer API', which contradicts the claim that there is no public API for NotebookLM itself.",
+    "app": "NotebookLM"
+  },
+  {
+    "verdict": "CONFIRMED",
+    "explanation": "The page text implies that full REST API access still requires business or partner approval, confirming the claimed blocker.",
+    "app": "Otter.ai"
+  }
+]

@@ -28,10 +28,12 @@ import os
 import json
 import time
 import requests
+from groq import Groq
 
 TAVILY_API_KEY = os.environ.get("TAVILY_API_KEY")
 FIRECRAWL_API_KEY = os.environ.get("FIRECRAWL_API_KEY")
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
+client = Groq(api_key=GROQ_API_KEY)
 
 EXTRACTION_SCHEMA_PROMPT = """
 You are a research agent building an "agent toolkit buildability" dataset.
@@ -79,16 +81,24 @@ def firecrawl_scrape(url):
 
 
 def gemini_extract(app_name, context_text):
-    prompt = EXTRACTION_SCHEMA_PROMPT.replace("{CONTEXT}", context_text or "(no scraped text - use general knowledge)")
-    resp = requests.post(
-        f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={GEMINI_API_KEY}",
-        json={"contents": [{"parts": [{"text": f"App: {app_name}\n\n{prompt}"}]}]},
-        timeout=30,
+    prompt = EXTRACTION_SCHEMA_PROMPT.replace(
+        "{CONTEXT}",
+        context_text or "(no scraped text)"
     )
-    resp.raise_for_status()
-    text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-    text = text.strip().removeprefix("```json").removesuffix("```").strip()
-    return json.loads(text)
+
+    completion = client.chat.completions.create(
+        model="llama-3.3-70b-versatile",
+        messages=[
+            {
+                "role": "user",
+                "content": f"App: {app_name}\n\n{prompt}"
+            }
+        ],
+        temperature=0,
+        response_format={"type": "json_object"},
+    )
+
+    return json.loads(completion.choices[0].message.content)
 
 
 def research_app(app_name, hint_url=None):
