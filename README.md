@@ -1,6 +1,6 @@
 # Composio AI Product Ops assignment — 100-app buildability research
 
-A small, real version of Composio's "should we build a toolkit for this app" pipeline,
+This agent could search and scrap details beyond those 100 names provided in the list, moreover it is a small, real version of Composio's "should we build a toolkit for this app" pipeline,
 run against the 100 apps in the assignment brief.
 
 ## What's in here
