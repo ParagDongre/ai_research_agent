@@ -162,7 +162,7 @@ footer a{color:var(--ink);font-family:var(--mono);font-size:13px}
     <div class="arrow">&rarr;</div>
     <div class="step"><div class="num">02</div><div class="t">Scrape</div><div class="d">Firecrawl converts the docs page to clean markdown — free tier.</div></div>
     <div class="arrow">&rarr;</div>
-    <div class="step"><div class="num">03</div><div class="t">Extract</div><div class="d">Gemini 2.0 Flash fills the fixed JSON schema — free tier — with a confidence flag on every field.</div></div>
+    <div class="step"><div class="num">03</div><div class="t">Extract</div><div class="d">Groq (Llama 3.3 70B) extracts the required fields into a fixed JSON schema. The LLM backend is modular and can be swapped without changing the pipeline. — free tier — with a confidence flag on every field.</div></div>
   </div>
   <p style="margin-top:22px;font-size:14px;color:var(--ink-soft);max-width:720px">Where a human was needed: judging ambiguous gating ("is a time-limited trial the same as self-serve?"), reading pricing pages that bury API access three tiers deep, and — critically — the entire verification pass below. The agent proposes; a person disposes.</p>
 </section>
@@ -191,6 +191,8 @@ footer a{color:var(--ink);font-family:var(--mono);font-size:13px}
 </section>
 
 <footer>
+  <div class="eyebrow">Live proof</div>
+  <div class="footer-links"><a href="/" target="_blank" rel="noopener">Open runnable agent &#8599;</a></div>
   <div class="eyebrow">Source</div>
   <div class="footer-links">
     <a href="README.md">README — how to run the research agent</a>

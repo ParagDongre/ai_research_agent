@@ -13,8 +13,8 @@ data/
 verification/
   verify_log.json         # the real pass-2 check: 8 apps re-verified against live docs, before/after accuracy
 scripts/
-  pass1_agent.py           # reference pipeline: Tavily search -> Firecrawl scrape -> Gemini extraction
-  pass2_verify.py           # reference pipeline: Playwright + browser-use verification agent
+  pass1_agent.py           # reference pipeline: Tavily search -> Firecrawl scrape -> Groq structured extraction
+  pass2_verify.py          # reference pipeline: Playwright-based verification using Groq for claim validation
   analyze_patterns.py       # pandas clustering -> the headline patterns on the case-study page
 site/
   index.html                # the single-page case study (the actual deliverable)
@@ -25,7 +25,7 @@ site/
 Given the 6-8 hour budget, this submission was built in two honest layers:
 
 1. **Pass-1 (all 100 apps):** populated from documentation knowledge and quick doc-page
-   scans, exactly the shape a Tavily+Firecrawl+Gemini pipeline produces on a first sweep.
+   scans, exactly the shape a Tavily + Firecrawl + Groq pipeline produces on a first sweep. The LLM layer is modular and can be swapped with Gemini or other compatible providers without changing the pipeline.
    Every row carries a `confidence` field (`high` / `medium` / `low`) so nothing is
    presented with false certainty.
 2. **Pass-2 (8-app stratified sample):** actually re-checked against live sources
@@ -37,22 +37,39 @@ Given the 6-8 hour budget, this submission was built in two honest layers:
 
 ## Running the reference pipeline yourself (all free tiers, no card required)
 
+## Run the interactive agent UI
+
+This is the runnable product demo: enter any app name and watch the agent find
+docs, scrape evidence, extract a structured buildability verdict, and return
+the source URL. API keys remain on the server (never in browser JavaScript).
+
+```bash
+pip install -r requirements.txt
+export TAVILY_API_KEY=...
+export FIRECRAWL_API_KEY=...
+export GROQ_API_KEY=...
+uvicorn agent_app:app --reload
+```
+
+Open `http://127.0.0.1:8000`. The static `index.html` remains the two-minute
+case-study page; this UI is the live, reproducible trigger for the agent.
+
 ```bash
 export TAVILY_API_KEY=...       # https://tavily.com — 1,000 free search credits/mo
 export FIRECRAWL_API_KEY=...    # https://firecrawl.dev — ~500 free scrape credits
-export GEMINI_API_KEY=...       # https://aistudio.google.com — free RPM/RPD tier
+export GROQ_API_KEY=...         # https://console.groq.com/keys — free developer API
 
 pip install requests --break-system-packages
 python3 scripts/pass1_agent.py          # re-researches a handful of apps, prints JSON
 
 pip install playwright browser-use --break-system-packages
-playwright install chromium
+python -m playwright install chromium
 python3 scripts/pass2_verify.py         # browser-use verification pass on a stratified sample
 
 python3 scripts/analyze_patterns.py     # regenerates data/patterns_summary.json
 ```
 
-Composio's own SDK/MCP can replace the direct Tavily/Firecrawl calls in `pass1_agent.py`
+Composio's own SDK/MCP can replace the direct Tavily/Firecrawl calls in 'pass1_agent.py.' The current implementation keeps the research loop lightweight and uses a pluggable LLM backend (Groq during development), making it straightforward to switch to Gemini or another provider without changing the pipeline architecture.
 (swap `tavily_search()` / `firecrawl_scrape()` for `composio_client.tools.execute(...)`) —
 left as direct API calls here for transparency and because I could fully explain every line.
 

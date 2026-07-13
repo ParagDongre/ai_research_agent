@@ -9,7 +9,7 @@ pass-1 claim already on file - instead of trusting pass-1's own scrape.
 Free stack:
   - Playwright         https://playwright.dev            (fully open-source, local browser)
   - browser-use        https://github.com/browser-use/browser-use  (MIT, agentic browser control)
-  - Gemini 2.0 Flash    for the pass/fail judgement call
+  - GEMINI_API_KEY  for the pass/fail judgement call
 
 Install:
   pip install playwright browser-use --break-system-packages

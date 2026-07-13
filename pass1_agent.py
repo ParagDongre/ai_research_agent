@@ -4,18 +4,18 @@ pass1_agent.py — Pass-1 research agent (reference implementation)
 Pipeline per app:
   1. Tavily search  -> "{app} API documentation authentication"
   2. Firecrawl scrape -> the top docs URL, converted to clean markdown
-  3. Gemini 2.0 Flash -> structured JSON extraction against a fixed schema
+  3. Groq -> structured JSON extraction against a fixed schema
   4. Append to data/apps_dataset.json with a "confidence" field
 
 All three services have free tiers (no card required):
   - Tavily:    https://tavily.com            (1,000 search credits/month)
   - Firecrawl: https://firecrawl.dev         (~500 scrape credits, free)
-  - Gemini:    https://aistudio.google.com   (generous free RPM/RPD)
+  - Gemini:    https://console.groq.com  (generous free RPM/RPD)
 
 Set these as environment variables before running:
   export TAVILY_API_KEY=...
   export FIRECRAWL_API_KEY=...
-  export GEMINI_API_KEY=...
+  export GROQ_API_KEY=...
 
 Optionally route the search/scrape calls through Composio's MCP/SDK instead
 of calling Tavily/Firecrawl directly - swap `tavily_search` / `firecrawl_scrape`
@@ -33,7 +33,17 @@ from groq import Groq
 TAVILY_API_KEY = os.environ.get("TAVILY_API_KEY")
 FIRECRAWL_API_KEY = os.environ.get("FIRECRAWL_API_KEY")
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
-client = Groq(api_key=GROQ_API_KEY)
+client = None
+
+
+def get_client():
+    """Create the LLM client only when the agent is actually run."""
+    global client
+    if client is None:
+        if not GROQ_API_KEY:
+            raise RuntimeError("GROQ_API_KEY is not set")
+        client = Groq(api_key=GROQ_API_KEY)
+    return client
 
 EXTRACTION_SCHEMA_PROMPT = """
 You are a research agent building an "agent toolkit buildability" dataset.
@@ -80,13 +90,13 @@ def firecrawl_scrape(url):
     return data.get("data", {}).get("markdown", "")[:8000]  # cap context size
 
 
-def gemini_extract(app_name, context_text):
+def llm_extract(app_name, context_text):
     prompt = EXTRACTION_SCHEMA_PROMPT.replace(
         "{CONTEXT}",
         context_text or "(no scraped text)"
     )
 
-    completion = client.chat.completions.create(
+    completion = get_client().chat.completions.create(
         model="llama-3.3-70b-versatile",
         messages=[
             {
@@ -101,9 +111,18 @@ def gemini_extract(app_name, context_text):
     return json.loads(completion.choices[0].message.content)
 
 
-def research_app(app_name, hint_url=None):
-    """Run the full pass-1 loop for a single app. Returns a dict matching the schema."""
+def research_app(app_name, hint_url=None, on_progress=None):
+    """Run the full pass-1 loop for a single app.
+
+    ``on_progress`` is optional so the same research core can be used by a
+    command-line batch job or an interactive web agent.
+    """
+    def report(stage, message):
+        if on_progress:
+            on_progress(stage, message)
+
     query = f"{app_name} API documentation authentication developer"
+    report("search", f"Finding official developer documentation for {app_name}")
     try:
         results = tavily_search(query)
         top_url = hint_url or (results[0]["url"] if results else None)
@@ -113,18 +132,22 @@ def research_app(app_name, hint_url=None):
 
     context = ""
     if top_url:
+        report("scrape", f"Reading evidence at {top_url}")
         try:
             context = firecrawl_scrape(top_url)
         except Exception as e:
             print(f"  [scrape failed for {app_name}: {e}]")
 
     try:
-        record = gemini_extract(app_name, context)
+        report("extract", "Extracting auth, access, API surface, MCP and buildability")
+        record = llm_extract(app_name, context)
         record["app"] = app_name
         record["evidence"] = top_url or "not found"
+        report("complete", "Research complete")
         return record
     except Exception as e:
         print(f"  [extraction failed for {app_name}: {e}]")
+        report("failed", "The extraction step failed; this row needs manual research")
         return {"app": app_name, "confidence": "low", "blocker": "pass-1 pipeline failed - needs manual research"}
 
 
